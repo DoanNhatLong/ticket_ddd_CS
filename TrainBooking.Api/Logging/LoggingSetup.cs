@@ -42,16 +42,23 @@ public static class LoggingSetup
     /// </summary>
     public static WebApplication UseAppRequestLogging(this WebApplication app)
     {
-        app.UseSerilogRequestLogging(options => options.GetLevel = (httpContext, _, exception) =>
+        app.UseSerilogRequestLogging(options =>
         {
-            // Prometheus scrapes this every few seconds; it would drown everything else.
-            if (httpContext.Request.Path.StartsWithSegments(MetricsPath))
-                return LogEventLevel.Verbose;
+            options.GetLevel = (httpContext, _, exception) =>
+            {
+                // Prometheus scrapes this every few seconds; it would drown everything else.
+                if (httpContext.Request.Path.StartsWithSegments(MetricsPath))
+                    return LogEventLevel.Verbose;
 
-            if (exception is not null || httpContext.Response.StatusCode >= 500)
-                return LogEventLevel.Error;
+                if (exception is not null || httpContext.Response.StatusCode >= 500)
+                    return LogEventLevel.Error;
 
-            return httpContext.Response.StatusCode >= 400 ? LogEventLevel.Warning : LogEventLevel.Information;
+                return httpContext.Response.StatusCode >= 400 ? LogEventLevel.Warning : LogEventLevel.Information;
+            };
+
+            // The caller's address; behind nginx it comes from X-Forwarded-For (see UseForwardedHeaders).
+            options.EnrichDiagnosticContext = (diagnosticContext, httpContext) =>
+                diagnosticContext.Set("ClientIp", httpContext.Connection.RemoteIpAddress?.ToString());
         });
 
         return app;

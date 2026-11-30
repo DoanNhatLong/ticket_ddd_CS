@@ -66,6 +66,17 @@ client -> nginx :8080 -> /api/ -> upstream trainbooking_api
 - Round-robin. A copy that refuses a connection is skipped for 10 s (`max_fails=1 fail_timeout=10s`)
   and the request goes to the other copy. nginx only retries a POST if it never reached the API.
 - Every response through nginx has an `X-Upstream` header naming the copy that answered.
+- Request id: every request gets one `X-Request-Id`, kept from the client when it matches
+  `^[A-Za-z0-9._:-]{1,64}$`, otherwise made by nginx (or by the API when called directly).
+  nginx passes it to the API and returns it on every response, its own 502/504 included; the
+  nginx access log shows it as `req_id=`. The API (`Http/RequestIdMiddleware.cs`) logs it as
+  `CorrelationId` (`correlationId` in Kibana) and uses it as `HttpContext.TraceIdentifier`.
+  Find one request everywhere: Kibana `correlationId : "<id>"`, nginx `docker logs train_nginx | grep <id>`.
+- Client address: the API runs `UseForwardedHeaders` (X-Forwarded-For/-Proto) and logs `ClientIp`
+  (`clientIp` in Kibana). Only loopback proxies are trusted (through Kiri/Docker Desktop nginx
+  reaches the API from loopback); add others in `ForwardedHeaders:KnownProxies`. Through nginx the
+  logged address is the one nginx saw (`172.18.0.1` for a call from this machine). Dev caveat: a
+  direct call from this machine can fake `X-Forwarded-For`, since loopback is trusted.
 - api-2 (`launchSettings.json`, profile `http-2`): `Instance:Name=api-2`, logs to
   `logs/trainbooking-api2-*.json`, Elasticsearch rebuild on startup off, booking expiry job off.
   So only api-1 runs the background work.

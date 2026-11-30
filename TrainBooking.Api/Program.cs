@@ -1,4 +1,6 @@
+using System.Net;
 using FastEndpoints;
+using Microsoft.AspNetCore.HttpOverrides;
 using OpenTelemetry.Metrics;
 using OpenTelemetry.Resources;
 using Polly;
@@ -56,7 +58,23 @@ builder.Services.AddResiliencePipeline("BookingPipeline", pipelineBuilder =>
     pipelineBuilder.AddTimeout(TimeSpan.FromSeconds(5));
 });
 
+// The API runs behind nginx: take the client address and scheme from X-Forwarded-For/-Proto.
+// Only proxies on loopback are trusted by default; more can be added in ForwardedHeaders:KnownProxies.
+builder.Services.Configure<ForwardedHeadersOptions>(options =>
+{
+    options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+
+    foreach (var proxy in builder.Configuration.GetSection("ForwardedHeaders:KnownProxies").Get<string[]>() ?? [])
+        options.KnownProxies.Add(IPAddress.Parse(proxy));
+});
+
 var app = builder.Build();
+
+// First, so everything after it (logs included) sees the real client address.
+app.UseForwardedHeaders();
+
+// Before request logging, so the request's log line carries the CorrelationId.
+app.UseMiddleware<RequestIdMiddleware>();
 
 // Outside the exception handler, so a failed request is logged with its final status code.
 app.UseAppRequestLogging();
