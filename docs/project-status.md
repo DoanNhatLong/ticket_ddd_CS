@@ -78,6 +78,45 @@ client -> nginx :8080 -> /api/ -> upstream trainbooking_api
   `PUT logs-trainbooking-default/_mapping`. If the Elasticsearch volume is recreated, the template
   (installed by `elasticsearch-setup`) already has it.
 
+## Running on Kiri (experimental)
+
+[Kiri](https://github.com/libracoder/kiri) is a Docker-compatible engine (Rust, runs in WSL2 on
+Windows). It was tried as a learning exercise on 2026-11-30 with Kiri 0.3.0 (Windows beta): the
+whole stack runs on it with **no change** to `docker-compose.yml` or any config file. Docker Desktop
+stays installed and remains the default.
+
+- Install: `Kiri-<version>-x86_64.msi` from GitHub releases (check it against `SHA256SUMS`; the
+  installer is not code-signed). Setup adds the WSL distro `kiri` and the Docker context `kiri`
+  (`npipe:////./pipe/kiri`); the current context stays `desktop-linux`. "Reach containers by":
+  `localhost` (ports), not `.kiri.local`.
+- Never run both engines at once: they publish the same host ports. Before switching, stop the API,
+  `docker compose stop`, then quit Docker Desktop (its `restart: always` containers would come back).
+- Select Kiri per shell instead of `docker context use` (which changes the global Docker config):
+
+  ```powershell
+  $env:DOCKER_CONTEXT = "kiri"     # this PowerShell window only
+  docker compose up -d --wait
+  ```
+
+- Images and volumes are **not** shared with Docker Desktop. On a fresh Kiri engine:
+  1. Load `init.sql` into the dev database (same `docker cp` / `docker exec` commands as above).
+  2. Start the API, or call the two `POST /api/admin/search/*/rebuild` endpoints once
+     Elasticsearch is up.
+  3. Re-import `monitoring/kibana/trainbooking-logs.ndjson` (Kibana → Stack Management →
+     Saved Objects, or `POST :5601/api/saved_objects/_import?overwrite=true` with `kbn-xsrf: true`).
+  Grafana needs nothing: datasource and dashboards come from provisioning.
+  Kiri can also copy images/volumes from Docker Desktop (Settings → Import, Docker Desktop running);
+  this was not used.
+- Verified on Kiri: bind mounts from Windows paths, Docker's DNS `127.0.0.11` (nginx `resolver`),
+  `host.docker.internal` and `extra_hosts: host-gateway` (IPv4 `192.168.65.254` only), healthchecks
+  with `depends_on` conditions, `127.0.0.1:` port binding (Kibana), `vm.max_map_count` = 262144
+  (enough for Elasticsearch), nginx round-robin over 7777/7778, Prometheus scraping both API copies.
+- Host ports are held by `kiri-win` (all interfaces, including the LAN address) and `wslrelay`
+  (loopback). That is expected; any other owner means something else holds the port.
+- Back to Docker Desktop: stop the API, `docker compose down` (no `-v`, to keep Kiri's data),
+  quit Kiri, `Remove-Item Env:DOCKER_CONTEXT`, start Docker Desktop, `docker compose up -d`.
+  Uninstalling Kiri (Settings → Apps) deletes its distro with all its images and volumes.
+
 ## Business: booking lifecycle
 
 Specification: `.scratch/booking-lifecycle/spec.md`. Vocabulary: `GLOSSARY.md`.
