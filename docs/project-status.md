@@ -24,20 +24,21 @@ docker compose up -d                        # everything; or only: mysql-db redi
 dotnet run --project TrainBooking.Api       # wait for "Indexed 5 stations." / "Indexed 5 train trips."
 # optional second API copy behind nginx (another terminal; --no-build because copy 1 locks the exe):
 dotnet run --project TrainBooking.Api --no-build --launch-profile http-2
-cd web; npm run dev                         # http://localhost:5173
+cd web; npm run dev                         # http://localhost:5173 (dev, hot reload)
+# or the built app through nginx: cd web; npm run build  -> http://localhost:8080
 ```
 
 | Service | Address | Notes |
 |---|---|---|
 | API | http://localhost:7777 | Postman collection: `docs/postman/TrainBooking.postman_collection.json` |
-| Web | http://localhost:5173 | |
+| Web | http://localhost:5173 (dev) / http://localhost:8080 (built, via nginx) | |
 | MySQL | localhost:3306 | Dev database `0test1`, test database `trainbooking_test`; root password in `.env` |
 | Redis | localhost:6380 | Registered in the API but not used yet |
 | Elasticsearch | http://localhost:9200 | Single node, security disabled (dev only) |
 | Kibana | http://localhost:5601 | Dashboard "TrainBooking logs" |
 | Grafana / Prometheus | :3000 / :9090 | API, MySQL and Redis metrics |
 | API copy 2 | http://localhost:7778 | Profile `http-2`; see "Two API copies behind nginx" |
-| Nginx | http://localhost:8080 | `/api/` is spread over 7777 and 7778; `/` is still the default nginx page |
+| Nginx | http://localhost:8080 | `/` the built web app (`web/dist`), `/api/` spread over 7777 and 7778 |
 
 Things that have bitten us:
 
@@ -72,6 +73,21 @@ client -> nginx :8080 -> /api/ -> upstream trainbooking_api
   nginx access log shows it as `req_id=`. The API (`Http/RequestIdMiddleware.cs`) logs it as
   `CorrelationId` (`correlationId` in Kibana) and uses it as `HttpContext.TraceIdentifier`.
   Find one request everywhere: Kibana `correlationId : "<id>"`, nginx `docker logs train_nginx | grep <id>`.
+- Web app: nginx serves `web/dist` (bind mount, read-only) at `/`, so the app and `/api/` share one
+  origin and need neither CORS nor the Vite proxy. Run `npm run build` in `web/` to update it; no
+  nginx restart needed. Unknown paths fall back to `index.html` (client-side routes survive a reload);
+  `index.html` is `no-cache`, `/assets/*` (hashed names) are cached for a year (`immutable`), a
+  missing asset is a plain 404 without that cache header. JS 244 KB -> 77 KB with gzip.
+  An empty or missing `web/dist` makes `/` return 403/404 until the app is built.
+- Gateway errors: when nginx itself fails (502 no API copy answered, 503, 504 API too slow;
+  `proxy_read_timeout` is nginx's default 60 s) it answers with a problem response in the API's
+  shape, e.g. `{"title":"Gateway.Unavailable","status":502,...,"code":"Gateway.Unavailable","traceId":"<request id>"}`
+  (codes `Gateway.Unavailable` 502, `Gateway.Overloaded` 503, `Gateway.Timeout` 504).
+  Config: `monitoring/nginx/conf.d/problem-errors.inc`. `proxy_intercept_errors` is off, so the
+  API's own errors (e.g. 503 `Search.Unavailable`) pass through unchanged.
+- Compression: gzip for JSON/JS/CSS/SVG when the client sends `Accept-Encoding: gzip`
+  (seat map 1138 -> 300 bytes, train trip search 1707 -> 481). The API answers chunked, so
+  `gzip_min_length` cannot skip tiny bodies (station suggestions 70 -> 78 bytes); harmless.
 - Client address: the API runs `UseForwardedHeaders` (X-Forwarded-For/-Proto) and logs `ClientIp`
   (`clientIp` in Kibana). Only loopback proxies are trusted (through Kiri/Docker Desktop nginx
   reaches the API from loopback); add others in `ForwardedHeaders:KnownProxies`. Through nginx the

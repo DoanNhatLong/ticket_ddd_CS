@@ -169,6 +169,8 @@ services:
       - "8080:80"
     volumes:
       - ./monitoring/nginx/conf.d:/etc/nginx/conf.d:ro
+      # The built web app (cd web; npm run build). A rebuild is served at once, no restart needed.
+      - ./web/dist:/usr/share/nginx/web:ro
     # The API copies on the host are reached as host.docker.internal, resolved by nginx
     # itself through Docker's DNS with IPv6 off (see monitoring/nginx/conf.d/default.conf).
     healthcheck:
