@@ -83,7 +83,8 @@ client -> nginx :8080 -> /api/ -> upstream trainbooking_api
 [Kiri](https://github.com/libracoder/kiri) is a Docker-compatible engine (Rust, runs in WSL2 on
 Windows). It was tried as a learning exercise on 2026-11-30 with Kiri 0.3.0 (Windows beta): the
 whole stack runs on it with **no change** to `docker-compose.yml` or any config file. Docker Desktop
-stays installed and remains the default.
+stays installed. Since 2026-11-30 the global Docker context is `kiri` (`docker context use kiri`);
+`docker context use desktop-linux` switches back.
 
 - Install: `Kiri-<version>-x86_64.msi` from GitHub releases (check it against `SHA256SUMS`; the
   installer is not code-signed). Setup adds the WSL distro `kiri` and the Docker context `kiri`
@@ -91,7 +92,7 @@ stays installed and remains the default.
   `localhost` (ports), not `.kiri.local`.
 - Never run both engines at once: they publish the same host ports. Before switching, stop the API,
   `docker compose stop`, then quit Docker Desktop (its `restart: always` containers would come back).
-- Select Kiri per shell instead of `docker context use` (which changes the global Docker config):
+- To pick an engine for one shell only (overrides the global context):
 
   ```powershell
   $env:DOCKER_CONTEXT = "kiri"     # this PowerShell window only
@@ -113,8 +114,19 @@ stays installed and remains the default.
   (enough for Elasticsearch), nginx round-robin over 7777/7778, Prometheus scraping both API copies.
 - Host ports are held by `kiri-win` (all interfaces, including the LAN address) and `wslrelay`
   (loopback). That is expected; any other owner means something else holds the port.
+- **Failover differs from Docker Desktop** (measured 2026-11-30, api-2 stopped). Kiri's port relay
+  accepts the connection to a host port nobody listens on and closes it ~4 s later, so nginx sees
+  `upstream prematurely closed connection` instead of `Connection refused`:
+  - GET: still moved to the other copy, but that request takes ~4 s.
+  - POST: nginx counts the request as sent and does not retry it, so the client gets **502**
+    (~4 s) whenever round-robin picks the stopped copy. Docker Desktop refused at once and nginx
+    moved the POST to the live copy.
+  - After a failure the copy is skipped for `fail_timeout` (10 s), then tried again.
+- The test database `trainbooking_test` does not exist on a fresh Kiri engine (only `0test1`);
+  create it before `dotnet test`.
 - Back to Docker Desktop: stop the API, `docker compose down` (no `-v`, to keep Kiri's data),
-  quit Kiri, `Remove-Item Env:DOCKER_CONTEXT`, start Docker Desktop, `docker compose up -d`.
+  quit Kiri, `docker context use desktop-linux` (and `Remove-Item Env:DOCKER_CONTEXT` if set),
+  start Docker Desktop, `docker compose up -d`.
   Uninstalling Kiri (Settings → Apps) deletes its distro with all its images and volumes.
 
 ## Business: booking lifecycle
