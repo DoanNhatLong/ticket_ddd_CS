@@ -953,3 +953,62 @@
     align-items: flex-start;
   }
 }
+
+/* ---------- Page tabs ---------- */
+
+.page-tabs {
+  display: flex;
+  gap: 8px;
+}
+
+.page-tab {
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.page-tab:hover {
+  border-color: var(--brand);
+}
+
+.page-tab:focus-visible {
+  outline: 3px solid var(--brand);
+  outline-offset: 2px;
+}
+
+.page-tab.active {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: #fff;
+}
+
+/* ---------- Intro video page ---------- */
+
+.intro-video-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.intro-video-header h1 {
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+.intro-video-stage {
+  aspect-ratio: 16 / 9;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px dashed var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--muted);
+  box-shadow: var(--shadow);
+}

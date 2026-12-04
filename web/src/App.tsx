@@ -7,6 +7,8 @@ import { selectionKey, toSelectedSeat, type SelectedSeat } from './booking/selec
 import { BookingConfirmation } from './components/BookingConfirmation'
 import { BookingPanel } from './components/BookingPanel'
 import { CustomerPicker } from './components/CustomerPicker'
+import { IntroVideoPage } from './components/IntroVideoPage'
+import { PageTabs, type AppPage } from './components/PageTabs'
 import { SeatLegend } from './components/SeatLegend'
 import { SeatMap } from './components/SeatMap'
 import { TopBar } from './components/TopBar'
@@ -23,6 +25,7 @@ const TRIP_IDS = [1, 2, 3, 4, 5]
 const CUSTOMER_IDS = [1, 2, 3]
 
 function App() {
+  const [page, setPage] = useState<AppPage>('booking')
   const [customerId, setCustomerId] = useState(CUSTOMER_IDS[0])
   const [tripId, setTripId] = useState(TRIP_IDS[0])
   const { trip, loading, error, reload } = useTripSeats(tripId)
@@ -117,9 +120,15 @@ function App() {
   return (
     <div className="app">
       <TopBar>
+        <PageTabs activePage={page} onChange={setPage} />
         <CustomerPicker customerIds={CUSTOMER_IDS} customerId={customerId} onChange={changeCustomer} />
       </TopBar>
 
+      {page === 'intro-video' ? (
+        <main className="content">
+          <IntroVideoPage onBack={() => setPage('booking')} />
+        </main>
+      ) : (
       <main className="content">
         <TrainTripSearchForm onSearch={setSearchParams} />
         <TrainTripResults
@@ -165,6 +174,7 @@ function App() {
           />
         </div>
       </main>
+      )}
     </div>
   )
 }
