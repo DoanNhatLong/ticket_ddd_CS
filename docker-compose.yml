@@ -171,6 +171,8 @@ services:
       - ./monitoring/nginx/conf.d:/etc/nginx/conf.d:ro
       # The built web app (cd web; npm run build). A rebuild is served at once, no restart needed.
       - ./web/dist:/usr/share/nginx/web:ro
+      # Local stand-in for the third-party file storage (intro video, ...), served at the site root.
+      - ./web/storage:/usr/share/nginx/storage:ro
     # The API copies on the host are reached as host.docker.internal, resolved by nginx
     # itself through Docker's DNS with IPv6 off (see monitoring/nginx/conf.d/default.conf).
     healthcheck:
