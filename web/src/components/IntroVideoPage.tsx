@@ -1,6 +1,6 @@
 import { IntroVideoPlayer } from './IntroVideoPlayer'
 
-// Local storage copy by default; point VITE_INTRO_VIDEO_URL at the storage server later.
+// Local stand-in storage (web/storage/, served at the site root) by default; in production VITE_INTRO_VIDEO_URL points at the storage/CDN.
 const INTRO_VIDEO_URL = import.meta.env.VITE_INTRO_VIDEO_URL ?? '/intro-video/index.m3u8'
 
 interface IntroVideoPageProps {

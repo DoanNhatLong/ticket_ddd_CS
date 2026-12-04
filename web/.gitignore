@@ -23,5 +23,6 @@ dist-ssr
 *.sln
 *.sw?
 
-# Local intro video storage (disguised HLS segments), copied from migrationvideo output
-public/intro-video/
+# Local stand-in for third-party file storage (large media); only the README is committed
+/storage/*
+!/storage/README.md
