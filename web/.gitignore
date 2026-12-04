@@ -22,3 +22,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Local intro video storage (disguised HLS segments), copied from migrationvideo output
+public/intro-video/

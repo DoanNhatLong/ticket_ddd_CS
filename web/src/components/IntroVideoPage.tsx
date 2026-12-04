@@ -1,3 +1,8 @@
+import { IntroVideoPlayer } from './IntroVideoPlayer'
+
+// Local storage copy by default; point VITE_INTRO_VIDEO_URL at the storage server later.
+const INTRO_VIDEO_URL = import.meta.env.VITE_INTRO_VIDEO_URL ?? '/intro-video/index.m3u8'
+
 interface IntroVideoPageProps {
   /** Returns to the booking page. */
   onBack: () => void
@@ -13,10 +18,7 @@ export function IntroVideoPage({ onBack }: IntroVideoPageProps) {
         </button>
       </div>
 
-      {/* The video player will be added here in a later step. */}
-      <div className="intro-video-stage">
-        <span>No video yet.</span>
-      </div>
+      <IntroVideoPlayer playlistUrl={INTRO_VIDEO_URL} />
     </section>
   )
 }
