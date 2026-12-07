@@ -100,6 +100,12 @@ _Avoid_: Deadline, lock time
 
 ### Travel
 
+**Promotion**:
+An offer with a limited number of claims, identified by a code. It must never be claimed more times than its total quantity. (Currently a concurrency experiment; it does not change any price.)
+
+**Promotion claim**:
+One unit of a promotion taken by a customer.
+
 **Train trip**:
 One scheduled run of a train from one departure station to one arrival station, with a fixed departure and arrival time; a ticket always covers the whole train trip.
 _Avoid_: Journey, schedule, departure

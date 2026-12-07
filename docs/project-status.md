@@ -222,6 +222,21 @@ Details of what exists:
 Errors are RFC 7807 problem responses with a stable `code` (e.g. `Booking.SeatTaken` 409,
 `Search.Unavailable` 503).
 
+## Concurrency experiment (promotion claims)
+
+Learning exercise with the two API copies sharing one database. Tables `Promotions` (seed `TET2027`,
+10 claims) and `PromotionClaims`; `POST /api/promotions/{code}/claims` (needs `X-Customer-Id`).
+
+- Step 1 (current): **deliberately unsafe** read-then-write with a 100 ms pause
+  (`ClaimPromotionCommandHandler`, `PromotionRepository`). Measured: 30 simultaneous claims all got
+  201, 30 claim rows for 10 units, `RemainingQuantity` 8-9 (lost updates).
+- Run: `powershell -ExecutionPolicy Bypass -File docs/experiments/promotion-race.ps1`
+  (resets the promotion tables, fires the claims through :8080, prints the outcome).
+- Next: step 2 in-process lock with one copy (works), step 3 same lock with two copies (fails again),
+  step 4 fix in the database or with a distributed lock.
+- An existing database needs only the two new tables from the end of `init.sql` (applied to `0test1`
+  on Kiri on 2026-12-07).
+
 ## Elasticsearch search
 
 MySQL is the source of truth; Elasticsearch holds read-only copies that can be rebuilt any time.

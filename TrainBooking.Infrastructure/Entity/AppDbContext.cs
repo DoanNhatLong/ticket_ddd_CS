@@ -36,6 +36,10 @@ public partial class AppDbContext : DbContext
 
     public virtual DbSet<User> Users { get; set; }
 
+    public virtual DbSet<Promotion> Promotions { get; set; }
+
+    public virtual DbSet<PromotionClaim> PromotionClaims { get; set; }
+
     // NOTE: OnConfiguring was removed on purpose. The context is configured through DI
     // (see DependencyInjection.AddInfrastructure). When re-scaffolding, pass --no-onconfiguring.
 
@@ -170,6 +174,19 @@ public partial class AppDbContext : DbContext
 
             entity.Property(e => e.CreatedAt).HasDefaultValueSql("CURRENT_TIMESTAMP");
             entity.Property(e => e.Role).HasDefaultValueSql("'Customer'");
+        });
+
+        modelBuilder.Entity<Promotion>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("PRIMARY");
+        });
+
+        modelBuilder.Entity<PromotionClaim>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("PRIMARY");
+
+            // Filled in by MySQL (see init.sql).
+            entity.Property(e => e.ClaimedAt).HasDefaultValueSql("CURRENT_TIMESTAMP(6)");
         });
 
         OnModelCreatingPartial(modelBuilder);

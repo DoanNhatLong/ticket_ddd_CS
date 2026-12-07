@@ -7,6 +7,7 @@ using Microsoft.Extensions.Logging;
 using TrainBooking.Application.Stations;
 using TrainBooking.Application.TrainTrips.Search;
 using TrainBooking.Domain.Bookings;
+using TrainBooking.Domain.Promotions;
 using TrainBooking.Domain.TrainTrips;
 using TrainBooking.Domain.Trains;
 using TrainBooking.Domain.Users;
@@ -15,6 +16,7 @@ using TrainBooking.Infrastructure.Repositories.BookingRepository;
 using TrainBooking.Infrastructure.Repositories.SeatRepository;
 using TrainBooking.Infrastructure.Repositories.TrainTripRepository;
 using TrainBooking.Infrastructure.Repositories.UserRepository;
+using TrainBooking.Infrastructure.Repositories.PromotionRepository;
 using TrainBooking.Infrastructure.Search;
 
 namespace TrainBooking.Infrastructure;
@@ -62,6 +64,7 @@ public static class DependencyInjection
         services.AddScoped<IUserRepository, UserRepository>();
         services.AddScoped<IBookingRepository, BookingRepository>();
         services.AddScoped<ITrainTripRepository, TrainTripRepository>();
+        services.AddScoped<IPromotionRepository, PromotionRepository>();
         // The seat layout of a train is served from Redis; CachedSeatRepository decorates the EF Core one.
         services.AddScoped<SeatRepository>();
         services.AddScoped<ISeatRepository>(sp => new CachedSeatRepository(

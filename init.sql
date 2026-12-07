@@ -2,6 +2,8 @@ CREATE DATABASE IF NOT EXISTS `0test1` CHARACTER SET utf8mb4 COLLATE utf8mb4_uni
 USE `0test1`;
 
 SET FOREIGN_KEY_CHECKS = 0;
+DROP TABLE IF EXISTS PromotionClaims;
+DROP TABLE IF EXISTS Promotions;
 DROP TABLE IF EXISTS Payments;
 DROP TABLE IF EXISTS BookingItems; -- legacy name of Tickets
 DROP TABLE IF EXISTS Tickets;
@@ -250,3 +252,24 @@ INSERT INTO Payments (BookingId, TransactionId, Amount, PaymentMethod, Status, P
 (3, 'TXN987654323', 1500000.00, 'ZALOPAY', 'Completed', '2026-11-03 16:00:00'),
 (4, 'TXN987654324', 700000.00, 'VNPAY', 'Cancelled', NULL),
 (5, 'TXN987654325', 750000.00, 'MOMO', 'Pending', NULL);
+
+-- Concurrency experiment: a promotion with a limited number of claims.
+-- There is deliberately no unique (PromotionId, UserId), so one customer can claim repeatedly.
+CREATE TABLE Promotions (
+    Id INT AUTO_INCREMENT PRIMARY KEY,
+    Code VARCHAR(20) NOT NULL UNIQUE,
+    TotalQuantity INT NOT NULL,
+    RemainingQuantity INT NOT NULL
+) ENGINE=InnoDB;
+
+CREATE TABLE PromotionClaims (
+    Id INT AUTO_INCREMENT PRIMARY KEY,
+    PromotionId INT NOT NULL,
+    UserId INT NOT NULL,
+    ServedBy VARCHAR(50) NOT NULL, -- API copy that handled the claim (api-1, api-2)
+    ClaimedAt DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+    CONSTRAINT FK_PromotionClaims_Promotion FOREIGN KEY (PromotionId) REFERENCES Promotions(Id) ON DELETE CASCADE,
+    CONSTRAINT FK_PromotionClaims_User FOREIGN KEY (UserId) REFERENCES Users(Id) ON DELETE RESTRICT
+) ENGINE=InnoDB;
+
+INSERT INTO Promotions (Code, TotalQuantity, RemainingQuantity) VALUES ('TET2027', 10, 10);
