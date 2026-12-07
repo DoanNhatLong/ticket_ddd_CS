@@ -21,6 +21,9 @@ export function getEventTickets(code: string, signal?: AbortSignal): Promise<Eve
   return apiFetch<EventTickets>(`/api/events/${encodeURIComponent(code)}`, { signal })
 }
 
-export function buyEventTicket(code: string): Promise<EventPurchase> {
-  return apiFetch<EventPurchase>(`/api/events/${encodeURIComponent(code)}/purchases`, { method: 'POST' })
+export function buyEventTicket(code: string, targetServer: string): Promise<EventPurchase> {
+  return apiFetch<EventPurchase>(`/api/events/${encodeURIComponent(code)}/purchases`, {
+    method: 'POST',
+    targetServer,
+  })
 }

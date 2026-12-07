@@ -25,6 +25,8 @@ interface RequestOptions {
   body?: unknown
   /** Sent as X-Customer-Id until real authentication exists. */
   customerId?: number
+  /** Experiments only: asks the load balancer (nginx) for this API copy, e.g. "api-2". */
+  targetServer?: string
   /** Cancels the request, e.g. when a newer one replaces it. */
   signal?: AbortSignal
 }
@@ -33,6 +35,7 @@ export async function apiFetch<T>(path: string, options: RequestOptions = {}): P
   const headers: Record<string, string> = { Accept: 'application/json' }
   if (options.body !== undefined) headers['Content-Type'] = 'application/json'
   if (options.customerId !== undefined) headers['X-Customer-Id'] = String(options.customerId)
+  if (options.targetServer !== undefined) headers['X-Target-Server'] = options.targetServer
 
   const response = await fetch(path, {
     method: options.method ?? 'GET',

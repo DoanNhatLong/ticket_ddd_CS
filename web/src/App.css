@@ -1112,3 +1112,9 @@
   font-weight: 400;
   color: var(--muted);
 }
+
+.promotion-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}

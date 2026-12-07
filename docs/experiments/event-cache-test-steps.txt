@@ -23,7 +23,8 @@ Before you start: the Docker (Kiri) stack is running. Open every terminal in D:\
    Wait a few seconds until both boxes (api-1 and api-2) are there, both showing 100.
 
 
-4. Press "Buy 1 ticket" once. The page says which copy sold it and that the database has 99.
+4. Press "Buy 1 ticket on api-1" or "Buy 1 ticket on api-2" (you choose which copy sells).
+   The page says which copy sold it and how many tickets the database has now.
    That copy's box shows 99, the other one keeps showing 100 (boxes turn red).
 
 

@@ -67,6 +67,8 @@ client -> nginx :8080 -> /api/ -> upstream trainbooking_api
 - Weighted round-robin, api-1 : api-2 = 10 : 18 (for the concurrency experiment). A copy that refuses a connection is skipped for 10 s (`max_fails=1 fail_timeout=10s`)
   and the request goes to the other copy. nginx only retries a POST if it never reached the API.
 - Every response through nginx has an `X-Upstream` header naming the copy that answered.
+- Experiments: the request header `X-Target-Server: api-1|api-2` skips load balancing and goes to
+  that copy (used by the Event tickets buttons). Remove this before exposing nginx to others.
 - Request id: every request gets one `X-Request-Id`, kept from the client when it matches
   `^[A-Za-z0-9._:-]{1,64}$`, otherwise made by nginx (or by the API when called directly).
   nginx passes it to the API and returns it on every response, its own 502/504 included; the

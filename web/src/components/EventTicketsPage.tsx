@@ -3,6 +3,9 @@ import { buyEventTicket, type EventPurchase } from '../api/events'
 import { useEventTicketsPerServer } from '../hooks/useEventTicketsPerServer'
 import { formatUtcTime } from '../utils/utcTime'
 
+// The API copies behind nginx (monitoring/nginx/conf.d/default.conf).
+const SERVERS = ['api-1', 'api-2']
+
 interface EventTicketsPageProps {
   code: string
 }
@@ -17,11 +20,11 @@ export function EventTicketsPage({ code }: EventTicketsPageProps) {
   const servers = Object.values(answers).sort((a, b) => a.servedBy.localeCompare(b.servedBy))
   const disagree = new Set(servers.map((server) => server.availableTickets)).size > 1
 
-  const buy = async () => {
+  const buy = async (targetServer: string) => {
     setBuying(true)
     setPurchaseError(null)
     try {
-      setPurchase(await buyEventTicket(code))
+      setPurchase(await buyEventTicket(code, targetServer))
     } catch (err) {
       setPurchaseError(err instanceof Error ? err.message : 'Could not buy a ticket.')
     } finally {
@@ -46,10 +49,18 @@ export function EventTicketsPage({ code }: EventTicketsPageProps) {
 
       {disagree && <div className="alert">The servers disagree, although they share one database.</div>}
 
-      <div>
-        <button type="button" className="primary-button" onClick={buy} disabled={buying}>
-          Buy 1 ticket
-        </button>
+      <div className="promotion-actions">
+        {SERVERS.map((server) => (
+          <button
+            key={server}
+            type="button"
+            className="primary-button"
+            onClick={() => buy(server)}
+            disabled={buying}
+          >
+            Buy 1 ticket on {server}
+          </button>
+        ))}
       </div>
       {purchase && (
         <p>
