@@ -1019,3 +1019,90 @@
   border-radius: 12px;
   background: #000;
 }
+
+/* Promotion page (concurrency experiment) */
+.promotion {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.promotion h2,
+.promotion h3 {
+  margin: 0;
+}
+
+.promotion-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+  margin: 0;
+}
+
+.promotion-stat,
+.promotion-servers {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+  padding: 20px;
+}
+
+.promotion-stat dt {
+  color: var(--muted);
+}
+
+.promotion-stat dd {
+  margin: 0;
+  font-size: 48px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.promotion-stat.bad dd {
+  color: var(--taken);
+}
+
+.promotion-verdict.good {
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: var(--free-soft);
+  color: var(--free);
+  border: 1px solid var(--free);
+}
+
+.promotion-servers ul {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+}
+
+.promotion-servers li {
+  display: grid;
+  grid-template-columns: 80px 1fr 48px;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 0;
+}
+
+.promotion-servers li strong {
+  text-align: right;
+}
+
+.promotion-bar {
+  height: 16px;
+  border-radius: 8px;
+  background: var(--brand-soft);
+  overflow: hidden;
+}
+
+.promotion-bar span {
+  display: block;
+  height: 100%;
+  background: var(--brand);
+  transition: width 0.3s;
+}
+
+.promotion-empty {
+  color: var(--muted);
+}

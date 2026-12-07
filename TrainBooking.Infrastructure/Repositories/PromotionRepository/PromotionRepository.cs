@@ -30,6 +30,20 @@ internal sealed class PromotionRepository : IPromotionRepository
             : DomainPromotion.Rehydrate(record.Id, record.Code, record.TotalQuantity, record.RemainingQuantity);
     }
 
+    public async Task<IReadOnlyList<PromotionClaimCount>> GetClaimCountsAsync(
+        int promotionId,
+        CancellationToken cancellationToken = default)
+    {
+        var counts = await _context.PromotionClaims
+            .Where(c => c.PromotionId == promotionId)
+            .GroupBy(c => c.ServedBy)
+            .Select(g => new { ServedBy = g.Key, Claims = g.Count() })
+            .OrderBy(g => g.ServedBy)
+            .ToListAsync(cancellationToken);
+
+        return counts.Select(c => new PromotionClaimCount(c.ServedBy, c.Claims)).ToList();
+    }
+
     public async Task<int> SaveClaimAsync(
         DomainPromotion promotion,
         int customerId,

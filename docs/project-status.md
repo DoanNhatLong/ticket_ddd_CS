@@ -232,6 +232,9 @@ Learning exercise with the two API copies sharing one database. Tables `Promotio
   201, 30 claim rows for 10 units, `RemainingQuantity` 8-9 (lost updates).
 - Run: `powershell -ExecutionPolicy Bypass -File docs/experiments/promotion-race.ps1`
   (resets the promotion tables, fires the claims through :8080, prints the outcome).
+- Watch it: the web app's **Promotion** tab (`PromotionPage.tsx`) polls
+  `GET /api/promotions/{code}` every second and shows total, stored remaining, recorded claims,
+  whether they add up, and claims per API copy (all from MySQL).
 - Next: step 2 in-process lock with one copy (works), step 3 same lock with two copies (fails again),
   step 4 fix in the database or with a distributed lock.
 - An existing database needs only the two new tables from the end of `init.sql` (applied to `0test1`

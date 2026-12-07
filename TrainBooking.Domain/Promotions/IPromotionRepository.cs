@@ -13,4 +13,11 @@ public interface IPromotionRepository
         int customerId,
         string servedBy,
         CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Number of recorded claims of a promotion per API copy, ordered by the copy's name.
+    /// </summary>
+    Task<IReadOnlyList<PromotionClaimCount>> GetClaimCountsAsync(
+        int promotionId,
+        CancellationToken cancellationToken = default);
 }

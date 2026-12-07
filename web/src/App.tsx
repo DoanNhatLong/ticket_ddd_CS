@@ -9,6 +9,7 @@ import { BookingPanel } from './components/BookingPanel'
 import { CustomerPicker } from './components/CustomerPicker'
 import { IntroVideoPage } from './components/IntroVideoPage'
 import { PageTabs, type AppPage } from './components/PageTabs'
+import { PromotionPage } from './components/PromotionPage'
 import { SeatLegend } from './components/SeatLegend'
 import { SeatMap } from './components/SeatMap'
 import { TopBar } from './components/TopBar'
@@ -23,6 +24,8 @@ import './App.css'
 const TRIP_IDS = [1, 2, 3, 4, 5]
 // Seed customers (init.sql): users 1-3 have the Customer role.
 const CUSTOMER_IDS = [1, 2, 3]
+// Seed promotion (init.sql).
+const PROMOTION_CODE = 'TET2027'
 
 function App() {
   const [page, setPage] = useState<AppPage>('booking')
@@ -127,6 +130,10 @@ function App() {
       {page === 'intro-video' ? (
         <main className="content">
           <IntroVideoPage onBack={() => setPage('booking')} />
+        </main>
+      ) : page === 'promotion' ? (
+        <main className="content">
+          <PromotionPage code={PROMOTION_CODE} />
         </main>
       ) : (
       <main className="content">

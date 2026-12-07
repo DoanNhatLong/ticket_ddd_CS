@@ -1,7 +1,8 @@
-export type AppPage = 'booking' | 'intro-video'
+export type AppPage = 'booking' | 'promotion' | 'intro-video'
 
 const PAGES: { id: AppPage; label: string }[] = [
   { id: 'booking', label: 'Booking' },
+  { id: 'promotion', label: 'Promotion' },
   { id: 'intro-video', label: 'Intro video' },
 ]
 
