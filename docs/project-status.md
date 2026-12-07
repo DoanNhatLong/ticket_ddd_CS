@@ -64,7 +64,7 @@ client -> nginx :8080 -> /api/ -> upstream trainbooking_api
                                    `-- host.docker.internal:7778  api-2 (profile "http-2")
 ```
 
-- Round-robin. A copy that refuses a connection is skipped for 10 s (`max_fails=1 fail_timeout=10s`)
+- Weighted round-robin, api-1 : api-2 = 10 : 18 (for the concurrency experiment). A copy that refuses a connection is skipped for 10 s (`max_fails=1 fail_timeout=10s`)
   and the request goes to the other copy. nginx only retries a POST if it never reached the API.
 - Every response through nginx has an `X-Upstream` header naming the copy that answered.
 - Request id: every request gets one `X-Request-Id`, kept from the client when it matches

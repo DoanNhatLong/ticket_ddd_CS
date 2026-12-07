@@ -30,7 +30,9 @@ Open every terminal in D:\0 CS\project_ticket.
 
        powershell -ExecutionPolicy Bypass -File docs/experiments/promotion-race.ps1
 
-   Within about a second the screen jumps to 30 claims for 10 units and turns red.
+   Within about a second the screen jumps to 28 claims for 10 units and turns red
+   (api-1: 10, api-2: 18, from the nginx weights; it can be off by one while the
+   Promotion tab is open, because its refresh requests also take turns).
    (The script also resets the two promotion tables itself before sending the requests.)
 
 

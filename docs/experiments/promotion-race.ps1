@@ -1,8 +1,8 @@
 # Concurrency experiment: many customers claim a promotion at the same time through nginx.
 # Needs the Docker stack and the API copies to be running. Changes only the Promotions tables.
-# Usage: powershell -ExecutionPolicy Bypass -File docs/experiments/promotion-race.ps1 [-Requests 30]
+# Usage: powershell -ExecutionPolicy Bypass -File docs/experiments/promotion-race.ps1 [-Requests 28]
 param(
-    [int]$Requests = 30,
+    [int]$Requests = 28,   # nginx weights 10:18 split 28 requests into 10 + 18
     [string]$Code = 'TET2027',
     [string]$BaseUrl = 'http://localhost:8080'
 )
