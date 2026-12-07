@@ -79,6 +79,20 @@ client -> nginx :8080 -> /api/ -> upstream trainbooking_api
   `index.html` is `no-cache`, `/assets/*` (hashed names) are cached for a year (`immutable`), a
   missing asset is a plain 404 without that cache header. JS 244 KB -> 77 KB with gzip.
   An empty or missing `web/dist` makes `/` return 403/404 until the app is built.
+- Rate limits (per client address, `default.conf`); over the limit nginx answers **429** with
+  `code: Gateway.RateLimited` and `Retry-After`, and the request never reaches the API:
+
+  | Requests | Rate | Burst | Accepted at once |
+  |---|---|---|---|
+  | `POST /api/bookings` | 5/min | 3 | 4, then one every 12 s |
+  | `/api/stations/suggest` | 10/s | 20 | 21 |
+  | `/api/train-trips/search` | 5/s | 10 | 11 |
+  | all of `/api/` | 20/s | 40 | 41 |
+
+  Web files are not limited. Rejections show in `docker logs train_nginx` (`limiting requests`).
+  Limits: every call from this machine appears as `172.18.0.1` and shares one bucket (whether LAN
+  clients keep their own address through Kiri is not verified); calling :7777/:7778 directly skips
+  them (accepted for now); the web app has not been checked for how it shows `Gateway.RateLimited`.
 - Gateway errors: when nginx itself fails (502 no API copy answered, 503, 504 API too slow;
   `proxy_read_timeout` is nginx's default 60 s) it answers with a problem response in the API's
   shape, e.g. `{"title":"Gateway.Unavailable","status":502,...,"code":"Gateway.Unavailable","traceId":"<request id>"}`
