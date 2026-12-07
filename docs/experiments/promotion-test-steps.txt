@@ -1,0 +1,48 @@
+PROMOTION CONCURRENCY TEST - STEPS
+==================================
+
+Before you start: the Docker (Kiri) stack is running (docker compose up -d).
+Open every terminal in D:\0 CS\project_ticket.
+
+
+1. Start the two API copies (2 terminals)
+
+   Terminal 1:
+       dotnet run --project TrainBooking.Api
+
+   Terminal 2 (after terminal 1 has started):
+       dotnet run --project TrainBooking.Api --no-build --launch-profile http-2
+
+
+2. Open http://localhost:8080, press Ctrl+F5, then choose the "Promotion" tab.
+
+
+3. Reset in MySQL Workbench to see a clean state:
+
+       USE `0test1`;
+       DELETE FROM PromotionClaims WHERE Id > 0;
+       UPDATE Promotions SET RemainingQuantity = 10 WHERE Id = 1;
+
+   The screen changes to 10 / 10 / 0 (total / remaining / claims) with a green line.
+
+
+4. Keep that screen next to terminal 3 and run:
+
+       powershell -ExecutionPolicy Bypass -File docs/experiments/promotion-race.ps1
+
+   Within about a second the screen jumps to 30 claims for 10 units and turns red.
+   (The script also resets the two promotion tables itself before sending the requests.)
+
+
+When you finish: press Ctrl+C in both API terminals (needed before the next dotnet build).
+
+
+==================================
+MY TEST NOTES
+==================================
+
+Date       | Step / lock used | Claims | Remaining | api-1 | api-2 | Notes
+-----------|------------------|--------|-----------|-------|-------|------------------
+           |                  |        |           |       |       |
+           |                  |        |           |       |       |
+           |                  |        |           |       |       |
