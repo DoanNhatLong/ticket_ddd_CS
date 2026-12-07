@@ -1,0 +1,16 @@
+{
+  "name": "browser-lab",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Standalone sandbox for browser automation experiments against beta websites. Not part of the TrainBooking app.",
+  "type": "module",
+  "scripts": {
+    "open": "node scripts/open-browser.js"
+  },
+  "devDependencies": {
+    "playwright": "^1.65.2"
+  },
+  "dependencies": {
+    "docx": "^9.16.2"
+  }
+}

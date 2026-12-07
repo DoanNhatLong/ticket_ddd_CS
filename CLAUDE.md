@@ -52,6 +52,8 @@
 - `TrainBooking.Api.Tests/`: HTTP-level integration tests against the MySQL test database.
 - `web/`: React + Vite + TypeScript frontend. Its own rules are in `web/CLAUDE.md`.
 - `mock/`: mock work (contents to be defined).
+- `browser-lab/`: standalone sandbox for browser automation against beta websites. Own `package.json`;
+  unrelated to the app. A browser-lab task works only inside this folder.
 - `monitoring/`: Prometheus config, Grafana provisioning, MySQL exporter user script.
 - `docs/`: ADRs, agent docs, Postman collection. `.scratch/`: specs and tickets.
 - `docs/project-status.md`: current state of the project (what is done, how to run it, known issues,
