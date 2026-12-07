@@ -1106,3 +1106,9 @@
 .promotion-empty {
   color: var(--muted);
 }
+
+.promotion-stat dd.promotion-note {
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--muted);
+}

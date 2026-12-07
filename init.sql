@@ -2,6 +2,7 @@ CREATE DATABASE IF NOT EXISTS `0test1` CHARACTER SET utf8mb4 COLLATE utf8mb4_uni
 USE `0test1`;
 
 SET FOREIGN_KEY_CHECKS = 0;
+DROP TABLE IF EXISTS TicketedEvents;
 DROP TABLE IF EXISTS PromotionClaims;
 DROP TABLE IF EXISTS Promotions;
 DROP TABLE IF EXISTS Payments;
@@ -273,3 +274,15 @@ CREATE TABLE PromotionClaims (
 ) ENGINE=InnoDB;
 
 INSERT INTO Promotions (Code, TotalQuantity, RemainingQuantity) VALUES ('TET2027', 10, 10);
+
+-- Stale-cache experiment: an event whose remaining tickets each API copy caches on its own.
+CREATE TABLE TicketedEvents (
+    Id INT AUTO_INCREMENT PRIMARY KEY,
+    Code VARCHAR(20) NOT NULL UNIQUE,
+    Name VARCHAR(100) NOT NULL,
+    TotalTickets INT NOT NULL,
+    AvailableTickets INT NOT NULL
+) ENGINE=InnoDB;
+
+INSERT INTO TicketedEvents (Code, Name, TotalTickets, AvailableTickets)
+VALUES ('CONCERT2027', 'Concert 2027', 100, 100);

@@ -1,12 +1,14 @@
 using Elastic.Clients.Elasticsearch;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Distributed;
+using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using TrainBooking.Application.Stations;
 using TrainBooking.Application.TrainTrips.Search;
 using TrainBooking.Domain.Bookings;
+using TrainBooking.Domain.Events;
 using TrainBooking.Domain.Promotions;
 using TrainBooking.Domain.TrainTrips;
 using TrainBooking.Domain.Trains;
@@ -17,6 +19,7 @@ using TrainBooking.Infrastructure.Repositories.SeatRepository;
 using TrainBooking.Infrastructure.Repositories.TrainTripRepository;
 using TrainBooking.Infrastructure.Repositories.UserRepository;
 using TrainBooking.Infrastructure.Repositories.PromotionRepository;
+using TrainBooking.Infrastructure.Repositories.EventRepository;
 using TrainBooking.Infrastructure.Search;
 
 namespace TrainBooking.Infrastructure;
@@ -65,6 +68,12 @@ public static class DependencyInjection
         services.AddScoped<IBookingRepository, BookingRepository>();
         services.AddScoped<ITrainTripRepository, TrainTripRepository>();
         services.AddScoped<IPromotionRepository, PromotionRepository>();
+        // Stale-cache experiment: event readings are cached in each API copy's own memory.
+        services.AddMemoryCache();
+        services.AddScoped<TicketedEventRepository>();
+        services.AddScoped<ITicketedEventRepository>(sp => new LocallyCachedTicketedEventRepository(
+            sp.GetRequiredService<TicketedEventRepository>(),
+            sp.GetRequiredService<IMemoryCache>()));
         // The seat layout of a train is served from Redis; CachedSeatRepository decorates the EF Core one.
         services.AddScoped<SeatRepository>();
         services.AddScoped<ISeatRepository>(sp => new CachedSeatRepository(

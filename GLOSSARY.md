@@ -106,6 +106,9 @@ An offer with a limited number of claims, identified by a code. It must never be
 **Promotion claim**:
 One unit of a promotion taken by a customer.
 
+**Ticketed event**:
+Something with a fixed number of admission tickets, identified by a code. (Currently a stale-cache experiment; unrelated to train tickets.)
+
 **Train trip**:
 One scheduled run of a train from one departure station to one arrival station, with a fixed departure and arrival time; a ticket always covers the whole train trip.
 _Avoid_: Journey, schedule, departure

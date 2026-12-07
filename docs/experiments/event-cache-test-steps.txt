@@ -1,0 +1,49 @@
+EVENT TICKETS STALE CACHE TEST - STEPS
+======================================
+
+What it shows: both API copies use the same database, yet one says 100 tickets left and the
+other 99, because each copy caches the number in its own memory for 60 seconds.
+
+Before you start: the Docker (Kiri) stack is running. Open every terminal in D:\0 CS\project_ticket.
+
+
+1. Reset in MySQL Workbench:
+
+       USE `0test1`;
+       UPDATE TicketedEvents SET AvailableTickets = TotalTickets WHERE Id = 1;
+
+
+2. Start the two API copies (2 terminals). Restarting them also empties their caches.
+
+       dotnet run --project TrainBooking.Api
+       dotnet run --project TrainBooking.Api --no-build --launch-profile http-2
+
+
+3. Open http://localhost:8080, press Ctrl+F5, choose the "Event tickets" tab.
+   Wait a few seconds until both boxes (api-1 and api-2) are there, both showing 100.
+
+
+4. Press "Buy 1 ticket" once. The page says which copy sold it and that the database has 99.
+   That copy's box shows 99, the other one keeps showing 100 (boxes turn red).
+
+
+5. Wait up to 60 seconds: the old cache entry expires and both boxes show 99.
+
+
+Check the database at any time:
+
+       SELECT * FROM TicketedEvents;
+
+Without the web page (run several times, the answers alternate):
+
+       curl.exe -s http://localhost:8080/api/events/CONCERT2027
+
+
+======================================
+MY TEST NOTES
+======================================
+
+Date       | Sold by | api-1 shows | api-2 shows | Database | Seconds until equal | Notes
+-----------|---------|-------------|-------------|----------|---------------------|--------
+           |         |             |             |          |                     |
+           |         |             |             |          |                     |

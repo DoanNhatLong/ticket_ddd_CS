@@ -240,6 +240,19 @@ Learning exercise with the two API copies sharing one database. Tables `Promotio
 - An existing database needs only the two new tables from the end of `init.sql` (applied to `0test1`
   on Kiri on 2026-12-07).
 
+## Stale cache experiment (event tickets)
+
+Second learning exercise: table `TicketedEvents` (seed `CONCERT2027`, 100 tickets),
+`GET /api/events/{code}` and `POST /api/events/{code}/purchases`, web tab **Event tickets**.
+
+- **Deliberately wrong** with two copies: `LocallyCachedTicketedEventRepository` keeps readings in
+  each process's memory for 60 s; a sale (atomic `UPDATE`) clears only the selling copy's entry.
+  Measured: after one sale api-2 (which sold) answered 99, api-1 still 100, database 99; after the
+  60 s both answered 99.
+- Steps: `docs/experiments/event-cache-test-steps.txt`.
+- Not fixed yet. Options: shared cache in Redis, publish invalidations to all copies, shorter TTL,
+  or no cache for this number.
+
 ## Elasticsearch search
 
 MySQL is the source of truth; Elasticsearch holds read-only copies that can be rebuilt any time.

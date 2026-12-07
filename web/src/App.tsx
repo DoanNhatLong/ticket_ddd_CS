@@ -7,6 +7,7 @@ import { selectionKey, toSelectedSeat, type SelectedSeat } from './booking/selec
 import { BookingConfirmation } from './components/BookingConfirmation'
 import { BookingPanel } from './components/BookingPanel'
 import { CustomerPicker } from './components/CustomerPicker'
+import { EventTicketsPage } from './components/EventTicketsPage'
 import { IntroVideoPage } from './components/IntroVideoPage'
 import { PageTabs, type AppPage } from './components/PageTabs'
 import { PromotionPage } from './components/PromotionPage'
@@ -26,6 +27,8 @@ const TRIP_IDS = [1, 2, 3, 4, 5]
 const CUSTOMER_IDS = [1, 2, 3]
 // Seed promotion (init.sql).
 const PROMOTION_CODE = 'TET2027'
+// Seed event (init.sql).
+const EVENT_CODE = 'CONCERT2027'
 
 function App() {
   const [page, setPage] = useState<AppPage>('booking')
@@ -134,6 +137,10 @@ function App() {
       ) : page === 'promotion' ? (
         <main className="content">
           <PromotionPage code={PROMOTION_CODE} />
+        </main>
+      ) : page === 'event' ? (
+        <main className="content">
+          <EventTicketsPage code={EVENT_CODE} />
         </main>
       ) : (
       <main className="content">

@@ -40,6 +40,8 @@ public partial class AppDbContext : DbContext
 
     public virtual DbSet<PromotionClaim> PromotionClaims { get; set; }
 
+    public virtual DbSet<TicketedEventRecord> TicketedEvents { get; set; }
+
     // NOTE: OnConfiguring was removed on purpose. The context is configured through DI
     // (see DependencyInjection.AddInfrastructure). When re-scaffolding, pass --no-onconfiguring.
 
@@ -187,6 +189,12 @@ public partial class AppDbContext : DbContext
 
             // Filled in by MySQL (see init.sql).
             entity.Property(e => e.ClaimedAt).HasDefaultValueSql("CURRENT_TIMESTAMP(6)");
+        });
+
+        modelBuilder.Entity<TicketedEventRecord>(entity =>
+        {
+            entity.ToTable("TicketedEvents");
+            entity.HasKey(e => e.Id).HasName("PRIMARY");
         });
 
         OnModelCreatingPartial(modelBuilder);
