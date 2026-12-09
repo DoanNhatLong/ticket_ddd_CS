@@ -221,13 +221,38 @@ INSERT INTO Fares (TrainTripId, SeatClassId, Price) VALUES
 (3, 5, 1500000.00),
 (4, 3, 700000.00);
 
--- 8. Users (5 bản ghi)
+-- 8. Users (30 rows: Id 1-5, then 25 extra customers with Id 6-30)
 INSERT INTO Users (Email, PasswordHash, FullName, PhoneNumber, Role) VALUES
 ('customer1@gmail.com', 'AQAAAAEAACcQAAAAEP...', 'Nguyen Van A', '0912345678', 'Customer'),
 ('customer2@gmail.com', 'AQAAAAEAACcQAAAAEQ...', 'Tran Thi B', '0987654321', 'Customer'),
 ('customer3@gmail.com', 'AQAAAAEAACcQAAAAER...', 'Le Van C', '0905123456', 'Customer'),
 ('staff1@train.com', 'AQAAAAEAACcQAAAAES...', 'Pham Nhan Vien', '0935678901', 'Staff'),
-('admin@train.com', 'AQAAAAEAACcQAAAAET...', 'Admin System', '0911223344', 'Admin');
+('admin@train.com', 'AQAAAAEAACcQAAAAET...', 'Admin System', '0911223344', 'Admin'),
+('customer4@gmail.com', 'AQAAAAEAACcQAAAAC04...', 'Hoang Van D', '0914938268', 'Customer'),
+('customer5@gmail.com', 'AQAAAAEAACcQAAAAC05...', 'Vu Thi E', '0916172835', 'Customer'),
+('customer6@gmail.com', 'AQAAAAEAACcQAAAAC06...', 'Dang Van F', '0917407402', 'Customer'),
+('customer7@gmail.com', 'AQAAAAEAACcQAAAAC07...', 'Bui Thi G', '0918641969', 'Customer'),
+('customer8@gmail.com', 'AQAAAAEAACcQAAAAC08...', 'Do Van H', '0919876536', 'Customer'),
+('customer9@gmail.com', 'AQAAAAEAACcQAAAAC09...', 'Ho Thi I', '0921111103', 'Customer'),
+('customer10@gmail.com', 'AQAAAAEAACcQAAAAC10...', 'Ngo Van K', '0922345670', 'Customer'),
+('customer11@gmail.com', 'AQAAAAEAACcQAAAAC11...', 'Duong Thi L', '0923580237', 'Customer'),
+('customer12@gmail.com', 'AQAAAAEAACcQAAAAC12...', 'Ly Van M', '0924814804', 'Customer'),
+('customer13@gmail.com', 'AQAAAAEAACcQAAAAC13...', 'Phan Thi N', '0926049371', 'Customer'),
+('customer14@gmail.com', 'AQAAAAEAACcQAAAAC14...', 'Truong Van O', '0927283938', 'Customer'),
+('customer15@gmail.com', 'AQAAAAEAACcQAAAAC15...', 'Vo Thi P', '0928518505', 'Customer'),
+('customer16@gmail.com', 'AQAAAAEAACcQAAAAC16...', 'Dinh Van Q', '0929753072', 'Customer'),
+('customer17@gmail.com', 'AQAAAAEAACcQAAAAC17...', 'Lam Thi R', '0930987639', 'Customer'),
+('customer18@gmail.com', 'AQAAAAEAACcQAAAAC18...', 'Mai Van S', '0932222206', 'Customer'),
+('customer19@gmail.com', 'AQAAAAEAACcQAAAAC19...', 'To Thi T', '0933456773', 'Customer'),
+('customer20@gmail.com', 'AQAAAAEAACcQAAAAC20...', 'Ha Van U', '0934691340', 'Customer'),
+('customer21@gmail.com', 'AQAAAAEAACcQAAAAC21...', 'Quach Thi V', '0935925907', 'Customer'),
+('customer22@gmail.com', 'AQAAAAEAACcQAAAAC22...', 'Trinh Van X', '0937160474', 'Customer'),
+('customer23@gmail.com', 'AQAAAAEAACcQAAAAC23...', 'Luu Thi Y', '0938395041', 'Customer'),
+('customer24@gmail.com', 'AQAAAAEAACcQAAAAC24...', 'Cao Van Z', '0939629608', 'Customer'),
+('customer25@gmail.com', 'AQAAAAEAACcQAAAAC25...', 'Kieu Thi An', '0940864175', 'Customer'),
+('customer26@gmail.com', 'AQAAAAEAACcQAAAAC26...', 'Ta Van Binh', '0942098742', 'Customer'),
+('customer27@gmail.com', 'AQAAAAEAACcQAAAAC27...', 'Chu Thi Cuc', '0943333309', 'Customer'),
+('customer28@gmail.com', 'AQAAAAEAACcQAAAAC28...', 'Tang Van Dung', '0944567876', 'Customer');
 
 -- 9. Bookings (5 bản ghi)
 INSERT INTO Bookings (UserId, BookingCode, TotalAmount, Status, ExpiresAt) VALUES
