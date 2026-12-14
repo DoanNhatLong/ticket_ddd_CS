@@ -9,6 +9,7 @@ import { BookingPanel } from './components/BookingPanel'
 import { CustomerPicker } from './components/CustomerPicker'
 import { EventTicketsPage } from './components/EventTicketsPage'
 import { IntroVideoPage } from './components/IntroVideoPage'
+import { OtpPage } from './components/OtpPage'
 import { PageTabs, type AppPage } from './components/PageTabs'
 import { PromotionPage } from './components/PromotionPage'
 import { SeatLegend } from './components/SeatLegend'
@@ -23,8 +24,8 @@ import { useTripSeats } from './hooks/useTripSeats'
 import './App.css'
 
 const TRIP_IDS = [1, 2, 3, 4, 5]
-// Seed customers (init.sql): users 1-3 have the Customer role.
-const CUSTOMER_IDS = [1, 2, 3]
+// Seed customers (init.sql): users 1-3 and 6-30 have the Customer role (4 is staff, 5 is admin).
+const CUSTOMER_IDS = [1, 2, 3, ...Array.from({ length: 25 }, (_, i) => i + 6)]
 // Seed promotion (init.sql).
 const PROMOTION_CODE = 'TET2027'
 // Seed event (init.sql).
@@ -141,6 +142,10 @@ function App() {
       ) : page === 'event' ? (
         <main className="content">
           <EventTicketsPage code={EVENT_CODE} />
+        </main>
+      ) : page === 'otp' ? (
+        <main className="content">
+          <OtpPage key={customerId} customerId={customerId} />
         </main>
       ) : (
       <main className="content">
