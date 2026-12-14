@@ -5,15 +5,18 @@ using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using StackExchange.Redis;
 using TrainBooking.Application.Stations;
 using TrainBooking.Application.TrainTrips.Search;
 using TrainBooking.Domain.Bookings;
 using TrainBooking.Domain.Events;
+using TrainBooking.Domain.Otp;
 using TrainBooking.Domain.Promotions;
 using TrainBooking.Domain.TrainTrips;
 using TrainBooking.Domain.Trains;
 using TrainBooking.Domain.Users;
 using TrainBooking.Infrastructure.Entity;
+using TrainBooking.Infrastructure.Redis;
 using TrainBooking.Infrastructure.Repositories.BookingRepository;
 using TrainBooking.Infrastructure.Repositories.SeatRepository;
 using TrainBooking.Infrastructure.Repositories.TrainTripRepository;
@@ -84,12 +87,26 @@ public static class DependencyInjection
 
     private static void AddCaching(IServiceCollection services, IConfiguration configuration)
     {
+        var redisConnectionString = configuration.GetConnectionString("Redis");
+        if (string.IsNullOrWhiteSpace(redisConnectionString))
+        {
+            throw new InvalidOperationException(
+                "Connection string 'Redis' is not configured (e.g. \"localhost:6380,abortConnect=false\").");
+        }
+
+        // One multiplexer for the whole app, shared by the distributed cache and the OTP store.
+        // With abortConnect=false it is created even when Redis is down and reconnects in the background.
+        var redis = ConnectionMultiplexer.Connect(redisConnectionString);
+        services.AddSingleton<IConnectionMultiplexer>(redis);
+
         // Inject IDistributedCache wherever caching is needed.
         services.AddStackExchangeRedisCache(options =>
         {
-            options.Configuration = configuration.GetConnectionString("Redis");
+            options.ConnectionMultiplexerFactory = () => Task.FromResult<IConnectionMultiplexer>(redis);
             options.InstanceName = "TrainBooking:";
         });
+
+        services.AddSingleton<IOtpStore, RedisOtpStore>();
     }
 
     private static void AddSearch(IServiceCollection services, IConfiguration configuration)
